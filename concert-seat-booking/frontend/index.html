@@ -3,123 +3,212 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulsePass · Concert Seat Booking</title>
+  <meta name="theme-color" content="#0b0b0f" />
+  <title>PulsePass · Concert Tickets</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="PulsePass home">
-      <span class="brand-mark">◆</span> Pulse<span>Pass</span>
+    <a class="brand" href="#/" aria-label="PulsePass home">
+      <span class="brand-mark" aria-hidden="true"></span><span>Pulse<em>Pass</em></span>
     </a>
-    <nav class="topnav">
-      <a href="#concerts">Concerts</a>
-      <a href="/docs" target="_blank" rel="noopener">API Docs</a>
-    </nav>
+    <div class="topbar-right">
+      <a id="hold-pill" class="hold-pill hidden" href="#/">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Seats held</span>
+        <strong id="hold-pill-time">2:00</strong>
+      </a>
+      <nav class="topnav">
+        <a href="#/">Concerts</a>
+        <a href="/docs" target="_blank" rel="noopener">API</a>
+      </nav>
+    </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-glow"></div>
-      <div class="hero-content">
-        <p class="eyebrow">Live · Loud · Unforgettable</p>
-        <h1>Grab the best seats<br /><span class="gradient-text">before the beat drops.</span></h1>
-        <p class="hero-sub">Pick your seats on a live map, hold them for 2 minutes, and check out in seconds.</p>
-        <a href="#concerts" class="btn btn-primary">Browse concerts</a>
+    <!-- ============ Discover view ============ -->
+    <section id="view-discover" class="view">
+      <div id="featured" class="featured">
+        <div class="featured-skeleton skeleton"></div>
       </div>
-    </section>
 
-    <section id="concerts" class="section">
-      <div class="section-head">
-        <h2>Upcoming concerts</h2>
-        <p class="muted">Seat availability updates in real time.</p>
-      </div>
-      <div id="concert-grid" class="concert-grid">
-        <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
-      </div>
-    </section>
-
-    <section id="booking" class="section booking hidden">
-      <div id="concert-banner" class="concert-banner"></div>
-
-      <div class="booking-layout">
-        <div class="seatmap-card">
-          <div class="legend">
-            <span><i class="dot dot-available"></i>Available</span>
-            <span><i class="dot dot-selected"></i>Selected</span>
-            <span><i class="dot dot-mine"></i>Your hold</span>
-            <span><i class="dot dot-held"></i>Held</span>
-            <span><i class="dot dot-sold"></i>Sold</span>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">This season</p>
+            <h2>Upcoming concerts</h2>
           </div>
-          <div class="stage-wrap"><div class="stage">STAGE</div></div>
-          <div id="seat-map" class="seat-map" aria-live="polite"></div>
+          <p class="muted">Live availability · Seats held for you during checkout</p>
+        </div>
+        <div id="concert-grid" class="concert-grid">
+          <div class="card-skeleton skeleton"></div>
+          <div class="card-skeleton skeleton"></div>
+          <div class="card-skeleton skeleton"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Event / seat selection view ============ -->
+    <section id="view-event" class="view hidden">
+      <div id="event-hero" class="event-hero"></div>
+
+      <div class="container booking-layout">
+        <div class="panel seatmap-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Choose your seats</h3>
+              <p class="muted small">Hover a seat for details · Up to 10 seats per booking</p>
+            </div>
+            <button id="refresh-btn" class="icon-btn" aria-label="Refresh availability" title="Refresh availability">
+              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5"/></svg>
+            </button>
+          </div>
+
+          <div class="legend" aria-label="Seat legend">
+            <span class="legend-item"><i class="swatch sw-available"></i>Available</span>
+            <span class="legend-item"><i class="swatch sw-selected"></i>Selected</span>
+            <span class="legend-item"><i class="swatch sw-mine"></i>Your hold</span>
+            <span class="legend-item"><i class="swatch sw-held"></i>Reserved</span>
+            <span class="legend-item"><i class="swatch sw-sold"></i>Sold</span>
+          </div>
+
+          <div class="venue">
+            <div class="stage-area">
+              <div class="stage-glow"></div>
+              <div class="stage"><span>Stage</span></div>
+            </div>
+            <div id="seat-map" class="seat-map" aria-live="polite"></div>
+          </div>
         </div>
 
-        <aside class="summary-card">
-          <h3>Your selection</h3>
-          <div id="hold-banner" class="hold-banner hidden">
-            <div>
-              <p class="hold-label">Seats reserved for you</p>
-              <p class="hold-sub">Complete payment before the timer ends</p>
-            </div>
-            <div id="countdown" class="countdown">2:00</div>
+        <aside class="panel summary" aria-label="Booking summary">
+          <div class="summary-head">
+            <h3>Your tickets</h3>
+            <span id="seat-count" class="count-badge">0</span>
           </div>
+
+          <div id="timer" class="timer hidden" role="timer" aria-live="off">
+            <div class="ring">
+              <svg viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="ring-track" cx="30" cy="30" r="26" />
+                <circle id="ring-progress" class="ring-progress" cx="30" cy="30" r="26" />
+              </svg>
+              <strong id="timer-text">2:00</strong>
+            </div>
+            <div>
+              <p class="timer-title">Seats reserved for you</p>
+              <p id="timer-sub" class="timer-sub">Complete checkout before the timer ends.</p>
+            </div>
+          </div>
+
           <ul id="selected-list" class="selected-list"></ul>
+          <div id="breakdown" class="breakdown"></div>
+
           <div class="total-row">
             <span>Total</span>
             <strong id="total-price">₹0</strong>
           </div>
-          <button id="hold-btn" class="btn btn-primary btn-block" disabled>Reserve seats</button>
-          <button id="pay-btn" class="btn btn-success btn-block hidden">Pay now</button>
-          <button id="release-btn" class="btn btn-ghost btn-block hidden">Release hold</button>
-          <p class="fine-print">Holds last 2 minutes · Max 10 seats per booking</p>
+
+          <button id="primary-btn" class="btn btn-primary btn-lg btn-block" disabled>Select seats to continue</button>
+          <button id="release-btn" class="btn btn-ghost btn-block hidden">Release seats</button>
+          <p class="fine-print">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Seats are held for you during checkout
+          </p>
         </aside>
+      </div>
+
+      <div id="mobile-bar" class="mobile-bar">
+        <div class="mobile-bar-info">
+          <strong id="mobile-total">₹0</strong>
+          <span id="mobile-meta">No seats selected</span>
+        </div>
+        <button id="mobile-primary-btn" class="btn btn-primary" disabled>Continue</button>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <p>PulsePass demo · Simulated payments only · <a href="/docs" target="_blank" rel="noopener">Swagger UI</a></p>
+    <span>© PulsePass · Demo platform with simulated payments</span>
+    <a href="/docs" target="_blank" rel="noopener">API documentation</a>
   </footer>
 
-  <!-- Payment modal -->
-  <div id="payment-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pay-title">
-    <div class="modal-card">
-      <button class="modal-close" data-close aria-label="Close">×</button>
-      <h3 id="pay-title">Secure checkout</h3>
-      <p class="muted">Simulated payment — no real money is charged.</p>
-      <div class="pay-timer">Hold expires in <strong id="modal-countdown">2:00</strong></div>
-      <div class="pay-methods" role="radiogroup">
-        <label><input type="radio" name="method" value="CARD" checked /> Card</label>
-        <label><input type="radio" name="method" value="UPI" /> UPI</label>
-        <label><input type="radio" name="method" value="WALLET" /> Wallet</label>
+  <!-- ============ Checkout modal ============ -->
+  <div id="checkout-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="modal-card checkout">
+      <div class="modal-head">
+        <h3 id="checkout-title">Checkout</h3>
+        <button class="icon-btn" data-close aria-label="Close checkout">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
-      <form id="payment-form">
-        <label class="field">Name on card<input required value="Demo User" /></label>
-        <label class="field">Card number<input required value="4111 1111 1111 1111" inputmode="numeric" /></label>
-        <div class="field-row">
-          <label class="field">Expiry<input required value="12/29" /></label>
-          <label class="field">CVV<input required value="123" maxlength="4" /></label>
+
+      <div id="order-summary" class="order-summary"></div>
+
+      <div class="checkout-timer">
+        <div class="checkout-timer-row">
+          <span>Seats held for</span>
+          <strong id="checkout-time">2:00</strong>
         </div>
-        <button type="submit" id="confirm-pay-btn" class="btn btn-success btn-block">Pay ₹0</button>
+        <div class="bar"><div id="checkout-bar" class="bar-fill"></div></div>
+      </div>
+
+      <form id="payment-form" novalidate>
+        <div class="segmented" role="radiogroup" aria-label="Payment method">
+          <label><input type="radio" name="method" value="CARD" checked /><span>Card</span></label>
+          <label><input type="radio" name="method" value="UPI" /><span>UPI</span></label>
+          <label><input type="radio" name="method" value="WALLET" /><span>Wallet</span></label>
+        </div>
+
+        <fieldset class="pay-panel" data-method="CARD">
+          <label class="field">Name on card<input name="card_name" required autocomplete="cc-name" value="Demo User" /></label>
+          <label class="field">Card number<input name="card_number" required inputmode="numeric" autocomplete="cc-number" maxlength="19" value="4111 1111 1111 1111" /></label>
+          <div class="field-grid">
+            <label class="field">Expiry<input name="card_exp" required placeholder="MM/YY" maxlength="5" value="12/29" /></label>
+            <label class="field">CVV<input name="card_cvv" required inputmode="numeric" maxlength="4" value="123" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="pay-panel hidden" data-method="UPI">
+          <label class="field">UPI ID<input name="upi_id" required placeholder="name@bank" value="demo@okaxis" /></label>
+          <p class="muted small">A collect request is simulated instantly — no app approval needed.</p>
+        </fieldset>
+
+        <fieldset class="pay-panel hidden" data-method="WALLET">
+          <div class="wallets">
+            <label><input type="radio" name="wallet" value="Paytm" checked /><span>Paytm</span></label>
+            <label><input type="radio" name="wallet" value="PhonePe" /><span>PhonePe</span></label>
+            <label><input type="radio" name="wallet" value="Amazon Pay" /><span>Amazon Pay</span></label>
+          </div>
+        </fieldset>
+
+        <p id="form-error" class="form-error hidden" role="alert"></p>
+        <button type="submit" id="pay-btn" class="btn btn-primary btn-lg btn-block">Pay ₹0</button>
+        <p class="fine-print">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Simulated payment · no real money is charged
+        </p>
       </form>
     </div>
   </div>
 
-  <!-- Confirmation modal -->
+  <!-- ============ Confirmation modal ============ -->
   <div id="success-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="success-title">
-    <div class="modal-card success">
-      <div class="success-icon">✓</div>
-      <h3 id="success-title">You're going!</h3>
+    <div class="modal-card ticket-card">
       <div id="ticket" class="ticket"></div>
-      <button class="btn btn-primary btn-block" data-close>Done</button>
+      <div class="ticket-actions">
+        <button id="browse-more-btn" class="btn btn-ghost">Browse concerts</button>
+        <button class="btn btn-primary" data-close>Done</button>
+      </div>
     </div>
   </div>
 
-  <div id="loader" class="loader hidden"><div class="spinner"></div></div>
-  <div id="toasts" class="toasts" aria-live="assertive"></div>
+  <div id="seat-tip" class="seat-tip hidden" role="tooltip"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script src="/js/api.js"></script>
   <script src="/js/app.js"></script>

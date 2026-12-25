@@ -64,7 +64,7 @@ concert-seat-booking/
 │   └── services/
 │       ├── booking_service.py  # All booking rules and transactions
 │       └── expiry_service.py   # Hold expiry (lazy + background sweeper)
-├── frontend/                   # index.html, css/style.css, js/api.js, js/app.js
+├── frontend/                   # index.html, css/style.css, js/api.js, js/app.js, img/ (concert banners)
 ├── tests/test_booking.py       # 16 automated tests
 ├── data/booking.db             # Auto-created at runtime
 └── requirements.txt
