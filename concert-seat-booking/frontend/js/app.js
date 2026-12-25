@@ -17,6 +17,7 @@ const $ = (sel) => document.querySelector(sel);
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const fmtMoney = (n) => inr.format(n);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtClock = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
 const fmtDate = (iso) =>
   new Date(iso).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
@@ -214,7 +215,7 @@ async function holdSelected() {
     const booking = await api.holdSeats(state.concert.id, ids);
     state.selected.clear();
     startHold(booking);
-    toast(`Reserved ${booking.seats.length} seat(s) for ${Math.round(booking.expires_in / 60)} minutes. Total ${fmtMoney(booking.total_amount)}.`, "success");
+    toast(`Reserved ${booking.seats.length} seat(s) for ${fmtClock(booking.expires_in)}. Total ${fmtMoney(booking.total_amount)}.`, "success");
   } catch (err) {
     if (err.status === 409) {
       conflicted = err.body.seat_ids || [];
@@ -250,7 +251,7 @@ function clearHold() {
 function tickCountdown() {
   if (!state.hold) return;
   const left = Math.max(0, Math.ceil((state.hold.expiresAt - Date.now()) / 1000));
-  const text = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  const text = fmtClock(left);
   for (const el of [$("#countdown"), $("#modal-countdown")]) {
     el.textContent = text;
     el.classList.toggle("urgent", left <= 20);
@@ -261,12 +262,15 @@ function tickCountdown() {
 async function onHoldExpired() {
   const id = state.hold.booking.booking_id;
   clearInterval(state.countdownTimer);
-  let status = "EXPIRED";
-  try { status = (await api.getBooking(id)).status; } catch { /* fall through */ }
-  if (status === "CONFIRMED") return; // payment landed at the last second
+  let booking = null;
+  try { booking = await api.getBooking(id); } catch { /* treat as expired */ }
   clearHold();
   closeModal("#payment-modal");
-  toast("Your reservation expired and the seats were released.", "warning", 6000);
+  if (booking?.status === "CONFIRMED") {
+    showTicket(booking);
+  } else {
+    toast("Your reservation expired and the seats were released.", "warning", 6000);
+  }
   await refreshSeats();
   loadConcerts();
 }
